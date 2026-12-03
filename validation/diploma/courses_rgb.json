@@ -62,16 +62,16 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 8.64,
-    "x_m": 1.4033,
-    "max_lateral_m": 0.065,
-    "max_tilt_deg": 6.13,
+    "seconds": 8.62,
+    "x_m": 1.4001,
+    "max_lateral_m": 0.0636,
+    "max_tilt_deg": 6.12,
     "min_body_m": 0.084,
-    "max_body_m": 0.1195,
+    "max_body_m": 0.1194,
     "obstacle_contacts": [],
     "modes": {
       "normal": 45,
-      "rough": 387
+      "rough": 386
     }
   },
   {
@@ -100,18 +100,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.14,
-    "x_m": 3.4018,
-    "max_lateral_m": 0.0357,
+    "seconds": 28.16,
+    "x_m": 3.4038,
+    "max_lateral_m": 0.0329,
     "max_tilt_deg": 5.81,
     "min_body_m": 0.0577,
-    "max_body_m": 0.1221,
+    "max_body_m": 0.122,
     "obstacle_contacts": [],
     "modes": {
       "normal": 35,
       "low": 387,
       "narrow": 653,
-      "rough": 332
+      "rough": 333
     }
   },
   {
@@ -177,16 +177,16 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 8.52,
-    "x_m": 1.4006,
-    "max_lateral_m": 0.0511,
-    "max_tilt_deg": 6.63,
+    "seconds": 8.5,
+    "x_m": 1.4008,
+    "max_lateral_m": 0.0518,
+    "max_tilt_deg": 6.6,
     "min_body_m": 0.0841,
     "max_body_m": 0.123,
     "obstacle_contacts": [],
     "modes": {
       "normal": 45,
-      "rough": 381
+      "rough": 380
     }
   },
   {
@@ -215,18 +215,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.28,
-    "x_m": 3.4007,
-    "max_lateral_m": 0.0371,
-    "max_tilt_deg": 5.6,
+    "seconds": 28.3,
+    "x_m": 3.4022,
+    "max_lateral_m": 0.0333,
+    "max_tilt_deg": 5.59,
     "min_body_m": 0.0578,
-    "max_body_m": 0.1162,
+    "max_body_m": 0.1161,
     "obstacle_contacts": [],
     "modes": {
       "normal": 35,
       "low": 392,
       "narrow": 648,
-      "rough": 339
+      "rough": 340
     }
   },
   {
@@ -275,7 +275,7 @@
     "outcome": "finish",
     "seconds": 18.18,
     "x_m": 1.3835,
-    "max_lateral_m": 0.0456,
+    "max_lateral_m": 0.0458,
     "max_tilt_deg": 6.37,
     "min_body_m": 0.0774,
     "max_body_m": 0.1125,
@@ -293,11 +293,11 @@
     "accepted": true,
     "outcome": "finish",
     "seconds": 8.88,
-    "x_m": 1.4023,
-    "max_lateral_m": 0.0614,
+    "x_m": 1.4027,
+    "max_lateral_m": 0.055,
     "max_tilt_deg": 6.19,
     "min_body_m": 0.0739,
-    "max_body_m": 0.1179,
+    "max_body_m": 0.1181,
     "obstacle_contacts": [],
     "modes": {
       "normal": 55,
@@ -330,18 +330,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.18,
-    "x_m": 3.4016,
-    "max_lateral_m": 0.0423,
+    "seconds": 28.14,
+    "x_m": 3.4027,
+    "max_lateral_m": 0.0545,
     "max_tilt_deg": 5.36,
     "min_body_m": 0.0572,
-    "max_body_m": 0.115,
+    "max_body_m": 0.1155,
     "obstacle_contacts": [],
     "modes": {
       "normal": 35,
       "low": 387,
       "narrow": 653,
-      "rough": 334
+      "rough": 332
     }
   },
   {
@@ -408,11 +408,11 @@
     "accepted": true,
     "outcome": "finish",
     "seconds": 8.7,
-    "x_m": 1.4027,
-    "max_lateral_m": 0.1069,
+    "x_m": 1.4029,
+    "max_lateral_m": 0.1079,
     "max_tilt_deg": 7.12,
     "min_body_m": 0.0749,
-    "max_body_m": 0.1114,
+    "max_body_m": 0.1115,
     "obstacle_contacts": [],
     "modes": {
       "normal": 55,
@@ -445,15 +445,15 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.22,
-    "x_m": 3.4009,
-    "max_lateral_m": 0.0621,
-    "max_tilt_deg": 5.71,
+    "seconds": 28.18,
+    "x_m": 3.4015,
+    "max_lateral_m": 0.0551,
+    "max_tilt_deg": 5.7,
     "min_body_m": 0.0578,
     "max_body_m": 0.123,
     "obstacle_contacts": [],
     "modes": {
-      "normal": 37,
+      "normal": 35,
       "low": 392,
       "narrow": 633,
       "rough": 349
@@ -522,16 +522,16 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 9.08,
-    "x_m": 1.4019,
-    "max_lateral_m": 0.05,
+    "seconds": 9.1,
+    "x_m": 1.4018,
+    "max_lateral_m": 0.0479,
     "max_tilt_deg": 5.8,
     "min_body_m": 0.0728,
-    "max_body_m": 0.1185,
+    "max_body_m": 0.1186,
     "obstacle_contacts": [],
     "modes": {
       "normal": 55,
-      "rough": 399
+      "rough": 400
     }
   },
   {
@@ -560,18 +560,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.22,
-    "x_m": 3.4028,
-    "max_lateral_m": 0.0513,
+    "seconds": 28.48,
+    "x_m": 3.4016,
+    "max_lateral_m": 0.0424,
     "max_tilt_deg": 5.19,
     "min_body_m": 0.0573,
-    "max_body_m": 0.1161,
+    "max_body_m": 0.1162,
     "obstacle_contacts": [],
     "modes": {
       "normal": 40,
       "low": 387,
       "narrow": 653,
-      "rough": 331
+      "rough": 344
     }
   },
   {
@@ -637,16 +637,16 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 8.98,
-    "x_m": 1.4017,
+    "seconds": 9.18,
+    "x_m": 1.4015,
     "max_lateral_m": 0.0431,
-    "max_tilt_deg": 5.97,
+    "max_tilt_deg": 5.96,
     "min_body_m": 0.0761,
-    "max_body_m": 0.116,
+    "max_body_m": 0.1161,
     "obstacle_contacts": [],
     "modes": {
-      "normal": 55,
-      "rough": 394
+      "normal": 60,
+      "rough": 399
     }
   },
   {
@@ -675,9 +675,9 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.22,
-    "x_m": 3.4026,
-    "max_lateral_m": 0.0437,
+    "seconds": 28.3,
+    "x_m": 3.4036,
+    "max_lateral_m": 0.0434,
     "max_tilt_deg": 5.25,
     "min_body_m": 0.0576,
     "max_body_m": 0.1217,
@@ -686,7 +686,7 @@
       "normal": 35,
       "low": 392,
       "narrow": 653,
-      "rough": 331
+      "rough": 335
     }
   },
   {
@@ -752,16 +752,16 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 8.58,
-    "x_m": 1.4024,
-    "max_lateral_m": 0.0443,
+    "seconds": 8.6,
+    "x_m": 1.4011,
+    "max_lateral_m": 0.0468,
     "max_tilt_deg": 6.2,
     "min_body_m": 0.0779,
-    "max_body_m": 0.1134,
+    "max_body_m": 0.1125,
     "obstacle_contacts": [],
     "modes": {
       "normal": 50,
-      "rough": 379
+      "rough": 380
     }
   },
   {
@@ -790,18 +790,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 27.96,
-    "x_m": 3.4009,
-    "max_lateral_m": 0.0442,
+    "seconds": 28.0,
+    "x_m": 3.403,
+    "max_lateral_m": 0.0573,
     "max_tilt_deg": 5.44,
     "min_body_m": 0.0577,
-    "max_body_m": 0.1169,
+    "max_body_m": 0.1173,
     "obstacle_contacts": [],
     "modes": {
       "normal": 35,
       "low": 392,
       "narrow": 633,
-      "rough": 338
+      "rough": 340
     }
   },
   {
@@ -868,11 +868,11 @@
     "accepted": true,
     "outcome": "finish",
     "seconds": 8.88,
-    "x_m": 1.4025,
-    "max_lateral_m": 0.0955,
+    "x_m": 1.4035,
+    "max_lateral_m": 0.0949,
     "max_tilt_deg": 6.32,
     "min_body_m": 0.08,
-    "max_body_m": 0.1178,
+    "max_body_m": 0.1176,
     "obstacle_contacts": [],
     "modes": {
       "normal": 50,
@@ -905,18 +905,18 @@
     "controller": "adaptive",
     "accepted": true,
     "outcome": "finish",
-    "seconds": 28.26,
-    "x_m": 3.4029,
-    "max_lateral_m": 0.0572,
-    "max_tilt_deg": 6.1,
+    "seconds": 28.2,
+    "x_m": 3.4032,
+    "max_lateral_m": 0.0593,
+    "max_tilt_deg": 6.11,
     "min_body_m": 0.0578,
-    "max_body_m": 0.1209,
+    "max_body_m": 0.1185,
     "obstacle_contacts": [],
     "modes": {
       "normal": 35,
       "low": 392,
       "narrow": 648,
-      "rough": 338
+      "rough": 335
     }
   }
 ]
