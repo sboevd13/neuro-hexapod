@@ -2,18 +2,21 @@
 
 import mujoco
 import numpy as np
-from .gait import directional_reference, rpy
+from .gait import initial_pose, rpy
 from .geometry import LINKS, JOINT_LOW, JOINT_HIGH
 from .perception import Pinhole, DepthPerception
-from .ports import DT, Sensors
+from .ports import DT, LEGS, Sensors
 from .world import CAMERA, FOV, build
 
 
 class Simulation:
-    def __init__(self, course="mixed", seed=0, camera_mode="depth", opening=None):
-        xml, self.course = build(course, seed, opening)
+    def __init__(
+        self, course="mixed", seed=0, camera_mode="depth", opening=None, *, passage=None
+    ):
+        xml, self.course = build(course, seed, opening, passage=passage)
         self.model = mujoco.MjModel.from_xml_string(xml)
         self.data = mujoco.MjData(self.model)
+        self.foot_ids = [self.model.geom("foot_collision_" + leg).id for leg in LEGS]
         self.rng = np.random.default_rng(seed)
         self.camera = Pinhole(fovy=FOV)
         self.perception = DepthPerception(self.camera)
@@ -37,7 +40,7 @@ class Simulation:
         self.after_substep = None
         self.steps = 0
         self.frame_skip = round(DT / self.model.opt.timestep)
-        self.stand = directional_reference(0.0, np.zeros(3), LINKS * 100)
+        self.stand = initial_pose(LINKS)
         d = self.data
         d.qpos[1] = self.rng.uniform(-0.006, 0.006)
         yaw = self.rng.uniform(-0.012, 0.012)
@@ -51,6 +54,11 @@ class Simulation:
     @property
     def time(self):
         return self.steps * DT
+
+    @property
+    def foot_span(self):
+        """Centre-to-centre lateral span, for the display and evaluator only."""
+        return float(np.ptp(self.data.geom_xpos[self.foot_ids, 1]))
 
     def depth(self):
         d = self.data

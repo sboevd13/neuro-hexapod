@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import numpy as np
-from .gait import directional_reference, wrap_angle
+from .gait import directional_reference, initial_pose, wrap_angle
 from .geometry import JOINT_LOW, JOINT_HIGH, LINKS, SERVO_SPEED, tripod
 from .ports import Targets
 
@@ -25,7 +25,7 @@ class Controller:
     def __init__(self, adaptive=True, actor=None):
         self.adaptive = adaptive
         self.actor = actor if actor is not None else Actor()
-        self.stand = directional_reference(0.0, np.zeros(3), LINKS * 100)
+        self.stand = initial_pose(LINKS)
         self.angles = self.stand.copy()
         self.residual = np.zeros(18)
         self.command = np.zeros(3)
@@ -171,3 +171,18 @@ class Controller:
         self.walk_phase = (self.walk_phase + dt / 0.69) % 1.0
         self.elapsed += dt
         return Targets(self.angles.copy(), mode)
+
+
+CONTROLLERS = ("neural", "blind", "adaptive", "no-ppo", "baseline")
+
+
+def make_controller(name):
+    if name in ("neural", "blind"):
+        from .neural import NeuralController
+
+        return NeuralController(blind=name == "blind")
+    if name == "no-ppo":
+        return Controller(actor=lambda _: np.zeros(18))
+    if name in ("adaptive", "baseline"):
+        return Controller(adaptive=name == "adaptive")
+    raise ValueError(f"Unknown controller {name!r}")

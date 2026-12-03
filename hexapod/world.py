@@ -8,7 +8,7 @@ import numpy as np
 from .geometry import LINKS, JOINT_LOW, JOINT_HIGH
 
 ROOT = Path(__file__).resolve().parents[1]
-COURSES = ("flat", "low", "narrow", "rough", "blocked", "mixed")
+COURSES = ("flat", "low", "narrow", "rough", "blocked", "mixed", "passage")
 TITLES = (
     "Ровная площадка",
     "Низкий тоннель",
@@ -16,9 +16,21 @@ TITLES = (
     "Неровный настил",
     "Глухая преграда",
     "Комбинированная трасса",
+    "Настраиваемый проход",
 )
 CAMERA = "onboard"
 FOV = 85.0
+
+
+@dataclass(frozen=True)
+class Passage:
+    width_cm: float = 46.0
+    height_cm: float = 16.0
+
+    def __post_init__(self):
+        for value in (self.width_cm, self.height_cm):
+            if not np.isfinite(value) or not 1 <= value <= 500:
+                raise ValueError("Размеры прохода должны быть от 1 до 500 см")
 
 
 @dataclass(frozen=True)
@@ -27,6 +39,7 @@ class Course:
     finish: float
     obstacles: tuple[str, ...]
     entrance: float
+    passage: Passage | None = None
 
 
 def numbers(values):
@@ -92,7 +105,11 @@ def robot_xml():
     return root
 
 
-def build(name, seed=0, opening=None):
+def build(name, seed=0, opening=None, *, passage=None):
+    if passage is not None and name != "passage":
+        raise ValueError("Dimensions require the passage course")
+    if name == "passage":
+        passage = passage or Passage()
     if name not in COURSES:
         raise ValueError(f"Unknown course {name!r}")
     rng = np.random.default_rng(seed)
@@ -151,7 +168,18 @@ def build(name, seed=0, opening=None):
         color = np.clip(
             np.array([0.65, 0.41, 0.23]) + rng.uniform(-0.06, 0.06, 3), 0.1, 0.9
         )
-        if kind == "low":
+        if kind == "passage":
+            half = passage.width_cm / 200.0
+            h = passage.height_cm / 100.0
+            for side in (-1, 1):
+                box(
+                    f"wall_{side}",
+                    (x, side * (half + 0.025), h / 2),
+                    (span / 2, 0.025, h / 2),
+                    color,
+                )
+            box("roof_passage", (x, 0, h + 0.02), (span / 2, half + 0.05, 0.02), color)
+        elif kind == "low":
             h = (
                 opening
                 if opening is not None and name == "low"
@@ -216,5 +244,5 @@ def build(name, seed=0, opening=None):
         False,
     )
     return ET.tostring(root, encoding="unicode"), Course(
-        name, finish, tuple(obstacles), start
+        name, finish, tuple(obstacles), start, passage
     )

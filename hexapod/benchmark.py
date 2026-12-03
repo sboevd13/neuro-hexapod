@@ -5,12 +5,12 @@ from collections import Counter
 import json
 from pathlib import Path
 import numpy as np
-from .controller import Controller
+from .controller import CONTROLLERS, make_controller
 from .gait import rpy
 from .inputs import Replay
 from .ports import DT, tick
 from .simulation import Simulation
-from .world import COURSES
+from .world import COURSES, Passage
 
 
 def run(
@@ -22,10 +22,16 @@ def run(
     sim=None,
     camera="depth",
     trace=None,
+    *,
+    controller=None,
+    passage=None,
 ):
     owned = sim is None
-    sim = sim or Simulation(name, seed, camera)
-    ctrl = Controller(adaptive)
+    default = "neural" if name == "passage" else "adaptive"
+    controller = controller or (default if adaptive else "baseline")
+    ctrl = make_controller(controller)
+    sim = sim or Simulation(name, seed, camera, passage=passage)
+    inside = []
     source = source or Replay([{"at": 0, "forward": 1.0}])
     kinds = Counter()
     touched = set()
@@ -58,6 +64,11 @@ def run(
             kinds[target.mode] += 1
             xy = sim.data.qpos[:2]
             z = float(sim.data.qpos[2])
+            if (
+                sim.course.passage
+                and sim.course.entrance <= xy[0] <= sim.course.entrance + 0.4
+            ):
+                inside.append((z, sim.foot_span))
             min_z, max_z = min(min_z, z), max(max_z, z)
             drift = max(drift, abs(float(xy[1])))
             tilt = float(np.rad2deg(np.max(np.abs(rpy(sim.data.qpos[3:7])[:2]))))
@@ -105,13 +116,30 @@ def run(
                 status == "finish"
                 and not contacts
                 and drift < 0.26
-                and (not adaptive or all(kinds[k] >= 5 for k in required))
+                and (
+                    controller == "baseline"
+                    or all(
+                        kinds[k] + (kinds["combined"] if k in ("low", "narrow") else 0)
+                        >= 5
+                        for k in required
+                    )
+                )
             )
+        extra = {}
+        if sim.course.passage:
+            extra.update(vars(sim.course.passage))
+            if inside:
+                body, span = np.median(inside, axis=0) * 100
+                extra.update(
+                    body_height_cm=round(float(body), 2),
+                    foot_span_cm=round(float(span), 2),
+                )
         return dict(
+            **extra,
             course=name,
             seed=seed,
             camera=sim.camera_mode,
-            controller="adaptive" if adaptive else "baseline",
+            controller=controller,
             accepted=bool(passed),
             outcome=status,
             seconds=round(sim.time, 2),
@@ -132,8 +160,12 @@ def run(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", nargs="+", type=int, default=[41, 97, 203])
-    parser.add_argument("--courses", nargs="+", choices=COURSES, default=COURSES)
-    parser.add_argument("--both", action="store_true")
+    parser.add_argument("--courses", nargs="+", choices=COURSES, default=COURSES[:-1])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--both", action="store_true")
+    group.add_argument("--controllers", choices=CONTROLLERS, nargs="+")
+    parser.add_argument("--width-cm", type=float)
+    parser.add_argument("--height-cm", type=float)
     parser.add_argument("--camera", choices=("depth", "rgb"), default="depth")
     parser.add_argument("--output", type=Path)
     parser.add_argument(
@@ -142,12 +174,34 @@ def main():
         help="Save observed clearances, actual pose and first contacts for replay analysis.",
     )
     args = parser.parse_args()
+    if args.width_cm is not None or args.height_cm is not None:
+        if "passage" not in args.courses:
+            parser.error("Use --courses passage to set dimensions")
+    if "passage" in args.courses and args.camera == "rgb":
+        parser.error("The combined passage requires depth perception")
+    try:
+        passage = Passage(
+            args.width_cm if args.width_cm is not None else Passage.width_cm,
+            args.height_cm if args.height_cm is not None else Passage.height_cm,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     rows = []
     for seed in args.seeds:
         for name in args.courses:
-            for adaptive in (True, False) if args.both else (True,):
+            default = "neural" if name == "passage" else "adaptive"
+            for controller in args.controllers or (
+                [default, "baseline"] if args.both else [default]
+            ):
                 trace = [] if args.trace_dir is not None else None
-                row = run(name, seed, adaptive, camera=args.camera, trace=trace)
+                row = run(
+                    name,
+                    seed,
+                    camera=args.camera,
+                    trace=trace,
+                    controller=controller,
+                    passage=passage if name == "passage" else None,
+                )
                 if trace is not None:
                     args.trace_dir.mkdir(parents=True, exist_ok=True)
                     path = (
@@ -160,7 +214,9 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(rows, indent=2, allow_nan=False) + "\n")
-    if not all(row["accepted"] for row in rows if row["controller"] == "adaptive"):
+    if not all(
+        row["accepted"] for row in rows if row["controller"] in ("neural", "adaptive")
+    ):
         raise SystemExit(1)
 
 

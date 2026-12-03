@@ -103,3 +103,8 @@ def directional_reference(phase, command, links_cm=(v5.L0, v5.L1, v5.L2)):
     return np.stack(
         [gamma * np.asarray(v5.Q1_SIGN), alpha, beta - np.pi], axis=-1
     ).reshape(18)
+
+
+def initial_pose(links):
+    """Shared stationary reset position, before the first 20 ms motor frame."""
+    return directional_reference(0.0, np.zeros(3), links * 100)

@@ -60,11 +60,13 @@ class DepthPerception:
             ys = y[overhead]
             if (ys > 0.045).any() and (ys < -0.045).any() and (abs(ys) < 0.045).any():
                 roof = float(np.percentile(h[overhead], 8))
-        sides = (
-            near
-            & (h > 0.042)
-            & (h < (min(0.11, roof - 0.035) if roof is not None else 0.24))
-        )
+        # A high lintel at the upper edge of the roof detector can leave
+        # too few pixels for a roof fit. Exclude its edge from wall distances.
+        high_edge = near & (np.abs(y) < 0.145) & (h > 0.21) & (h < 0.26)
+        side_top = 0.18 if high_edge.any() else 0.24
+        if roof is not None:
+            side_top = min(0.11, roof - 0.035)
+        sides = near & (h > 0.042) & (h < side_top)
 
         def margin(sign):
             values = sign * y[sides]
