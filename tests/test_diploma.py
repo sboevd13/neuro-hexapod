@@ -316,6 +316,77 @@ class Physics(unittest.TestCase):
 
 
 class Window(unittest.TestCase):
+    def test_about_shortcut_preserves_simulation_and_pause(self):
+        from hexapod.viewer import Console, pg
+
+        app = Console("flat", 41)
+        try:
+            def press(key):
+                app.event(pg.event.Event(pg.KEYDOWN, key=key))
+
+            press(pg.K_TAB)
+            press(pg.K_w)
+            app.step()
+            before = app.sim.time
+            press(pg.K_F1)
+            self.assertTrue(app.about_open)
+            self.assertEqual(app.source.read(before), Command())
+            for key in (pg.K_SPACE, pg.K_TAB, pg.K_3, pg.K_r, pg.K_w):
+                press(key)
+            app.step()
+            app.draw()
+            self.assertEqual(app.sim.time, before)
+            self.assertEqual(app.track, "flat")
+            self.assertTrue(app.onboard)
+            self.assertFalse(app.paused)
+            self.assertEqual(app.source.read(before), Command())
+            press(pg.K_ESCAPE)
+            self.assertFalse(app.about_open)
+            self.assertTrue(app.running)
+            app.step()
+            self.assertGreater(app.sim.time, before)
+
+            press(pg.K_SPACE)
+            before = app.sim.time
+            press(pg.K_F1)
+            press(pg.K_F1)
+            self.assertFalse(app.about_open)
+            self.assertTrue(app.paused)
+            app.step()
+            self.assertEqual(app.sim.time, before)
+        finally:
+            app.close()
+
+    def test_about_mouse_after_resize(self):
+        from hexapod.viewer import ABOUT_BUTTON, ABOUT_PANEL, CLOSE_BUTTON, Console, pg
+
+        app = Console("flat", 41, camera="rgb", adaptive=False)
+        try:
+            app.screen = pg.display.set_mode((750, 450), pg.RESIZABLE)
+
+            def click(point):
+                pos = tuple(
+                    p * size // base
+                    for p, size, base in zip(
+                        point, app.screen.get_size(), app.canvas.get_size()
+                    )
+                )
+                app.event(pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=pos))
+
+            click(ABOUT_BUTTON.center)
+            self.assertTrue(app.about_open)
+            app.draw()
+            click(ABOUT_PANEL.center)
+            self.assertTrue(app.about_open)
+            click(CLOSE_BUTTON.center)
+            self.assertFalse(app.about_open)
+            click(ABOUT_BUTTON.center)
+            self.assertTrue(app.about_open)
+            click((10, 10))
+            self.assertFalse(app.about_open)
+        finally:
+            app.close()
+
     def test_movement_keys_across_keyboard_layouts(self):
         from hexapod.viewer import Console, pg
 

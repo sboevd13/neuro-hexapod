@@ -21,6 +21,9 @@ BG = (21, 28, 34)
 TEXT = (232, 238, 235)
 MUTED = (170, 187, 188)
 ACCENT = (122, 216, 186)
+ABOUT_BUTTON = pg.Rect(806, 10, 174, 34)
+ABOUT_PANEL = pg.Rect(124, 66, 752, 468)
+CLOSE_BUTTON = pg.Rect(696, 472, 148, 38)
 
 # SDL scancodes stay the same even if the layout changes before KEYUP.
 PHYSICAL_KEYS = {
@@ -104,6 +107,7 @@ class Console:
             self.source = replay
         self.seed, self.camera, self.adaptive = seed, camera, adaptive
         self.onboard = False
+        self.about_open = False
         self.running = True
         self.view = self.sim = None
         self.reset(track)
@@ -126,6 +130,17 @@ class Console:
         self.paused = False
         self.mode = "normal"
 
+    def canvas_point(self, pos):
+        # Mouse events use window pixels, while the UI is drawn at 1000 x 600.
+        return tuple(
+            p * size // max(1, window)
+            for p, size, window in zip(pos, self.canvas.get_size(), self.screen.get_size())
+        )
+
+    def toggle_about(self):
+        self.keyboard.held.clear()
+        self.about_open = not self.about_open
+
     def event(self, event):
         if event.type == pg.QUIT:
             self.running = False
@@ -142,10 +157,27 @@ class Console:
             and self.gamepad is None
         ):
             self.attach_pad(event.device_index)
+        elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            point = self.canvas_point(event.pos)
+            if self.about_open:
+                if CLOSE_BUTTON.collidepoint(point) or not ABOUT_PANEL.collidepoint(
+                    point
+                ):
+                    self.toggle_about()
+            elif ABOUT_BUTTON.collidepoint(point):
+                self.toggle_about()
         elif event.type in (pg.KEYDOWN, pg.KEYUP):
             down = event.type == pg.KEYDOWN
+            pressed = down and not getattr(event, "repeat", False)
+            if pressed and (
+                event.key == pg.K_F1 or (self.about_open and event.key == pg.K_ESCAPE)
+            ):
+                self.toggle_about()
+                return
+            if self.about_open:
+                return
             key = control_key(event)
-            if down and not getattr(event, "repeat", False):
+            if pressed:
                 if key == "escape":
                     self.running = False
                 elif key == "tab":
@@ -161,7 +193,7 @@ class Console:
                 self.keyboard.key(key, down)
 
     def step(self):
-        if not self.paused:
+        if not self.paused and not self.about_open:
             self.mode = tick(self.source, self.sim, self.ctrl, self.sim).mode
 
     def label(self, text, pos, font=None, color=TEXT):
@@ -173,9 +205,76 @@ class Console:
         )
         self.canvas.blit(pg.transform.smoothscale(surface, rect.size), rect)
 
+    def button(self, rect, caption, shortcut, primary=False):
+        hovered = rect.collidepoint(self.canvas_point(pg.mouse.get_pos()))
+        fill = ACCENT if primary else (38, 63, 63)
+        if hovered:
+            fill = (155, 232, 205) if primary else (47, 82, 79)
+        pg.draw.rect(self.canvas, fill, rect, border_radius=7)
+        color = BG if primary else TEXT
+        self.label(caption, (rect.x + 13, rect.centery - 9), self.small_font, color)
+        width = self.small_font.size(shortcut)[0]
+        self.label(
+            shortcut,
+            (rect.right - width - 13, rect.centery - 9),
+            self.small_font,
+            BG if primary else ACCENT,
+        )
+
+    def draw_about(self):
+        shade = pg.Surface(self.canvas.get_size(), pg.SRCALPHA)
+        shade.fill((2, 8, 12, 185))
+        self.canvas.blit(shade, (0, 0))
+        pg.draw.rect(self.canvas, BG, ABOUT_PANEL, border_radius=16)
+        line = (57, 75, 82)
+        pg.draw.rect(self.canvas, line, ABOUT_PANEL, width=1, border_radius=16)
+        for y in (237, 450):
+            pg.draw.line(self.canvas, line, (156, y), (844, y))
+
+        self.label("О ПРОГРАММЕ", (156, 92), self.small_font, ACCENT)
+        self.label("Симулятор гексапода", (154, 119), self.title_font)
+        self.label("Симуляция на паузе", (690, 92), self.small_font, MUTED)
+        description = (
+            "Оператор задаёт направление движения шестиногого робота.",
+            "Нейросеть, обученная методом PPO, корректирует базовую походку.",
+            "По данным камеры контроллер меняет высоту корпуса и положение ног."
+            if self.adaptive
+            else "В базовом режиме адаптация к препятствиям отключена.",
+        )
+        for i, sentence in enumerate(description):
+            self.label(sentence, (156, 165 + i * 21), self.small_font)
+
+        self.label("Симуляция", (156, 257), self.font, ACCENT)
+        self.label("Управление", (521, 257), self.font, ACCENT)
+        details = (
+            ("Физика", f"MuJoCo {mujoco.__version__}"),
+            ("Модель", "6 ног, 18 суставов"),
+            ("Частота команд", f"{round(1 / DT)} Гц"),
+            ("Данные камеры", "Карта глубины" if self.camera == "depth" else "RGB"),
+            ("Режим", "Адаптивный" if self.adaptive else "Базовый"),
+        )
+        controls = (
+            ("WASD / стрелки", "Движение"),
+            ("Q / E", "Поворот"),
+            ("1–6", "Выбор трассы"),
+            ("Tab", "Смена камеры"),
+            ("Пробел / R", "Пауза / перезапуск"),
+        )
+        for x, gap, rows in ((156, 150, details), (521, 150, controls)):
+            for i, (name, value) in enumerate(rows):
+                y = 296 + 28 * i
+                self.label(name, (x, y), self.small_font, MUTED)
+                self.label(value, (x + gap, y), self.small_font)
+        self.label("Разработка проекта · sboevd13", (156, 470), self.small_font)
+        self.label(
+            "Исходный проект · Roman Aristov, MIT", (156, 493), self.small_font, MUTED
+        )
+        self.button(CLOSE_BUTTON, "Закрыть", "Esc", primary=True)
+
     def draw(self):
         self.canvas.fill(BG)
         self.label(TITLES[COURSES.index(self.track)], (20, 10), self.title_font)
+        self.button(ABOUT_BUTTON, "О программе", "F1")
         self.label(
             "С камеры" if self.onboard else "Вид со стороны",
             (22, 51),
@@ -212,6 +311,8 @@ class Console:
             MUTED,
         )
         self.label(f"{self.sim.time:.1f} с", (880, 549), self.small_font, MUTED)
+        if self.about_open:
+            self.draw_about()
         self.screen.blit(
             pg.transform.smoothscale(self.canvas, self.screen.get_size()), (0, 0)
         )

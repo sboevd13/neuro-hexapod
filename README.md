@@ -7,7 +7,7 @@
 Для проверенной конфигурации используйте Python 3.12.
 
 ```bash
-git clone --branch diploma/adaptive-locomotion --single-branch https://github.com/sboevd13/neuro-hexapod.git
+git clone --branch diploma/previous --single-branch https://github.com/sboevd13/neuro-hexapod.git
 cd neuro-hexapod
 python -m venv .venv
 ```
@@ -19,7 +19,15 @@ python -m pip install -r requirements-diploma.txt
 python -m hexapod
 ```
 
-Если репозиторий уже находится в `~/arena`, выполните там `git fetch origin` и `git switch diploma/adaptive-locomotion`. Для открытия окна в WSL нужен WSLg. Обучение перед запуском не требуется.
+Если репозиторий уже находится в `~/arena`, в Linux или WSL можно обновить и запустить симулятор без ручной активации окружения. Для открытия окна в WSL нужен WSLg. Обучение перед запуском не требуется.
+
+```bash
+cd ~/arena
+git fetch origin
+git switch diploma/previous
+git pull --ff-only origin diploma/previous
+./run.sh
+```
 
 | Действие | Управление |
 |---|---|
@@ -28,6 +36,9 @@ python -m hexapod
 | Поменять местами вид со стороны и бортовую камеру | Tab |
 | Площадка, тоннель, коридор, настил, стена, комбинированная трасса | 1–6 |
 | Начать трассу заново, поставить на паузу, выйти | R, пробел, Esc |
+| Открыть раздел [«О программе»](docs/about.png) | F1 или кнопка справа вверху |
+
+Пока открыт раздел «О программе», симуляция приостановлена. Нажмите Esc, F1 или «Закрыть», чтобы вернуться к той же трассе и ракурсу. Если вы поставили симуляцию на паузу до открытия раздела, для продолжения нажмите пробел.
 
 Начальная трасса — комбинированная. Удерживайте W и наблюдайте за позой робота и статусом в окне. Отпускание кнопки задаёт нулевую скорость. После остановки перед стеной можно отступить клавишей S.
 
