@@ -316,6 +316,41 @@ class Physics(unittest.TestCase):
 
 
 class Window(unittest.TestCase):
+    def test_movement_keys_across_keyboard_layouts(self):
+        from hexapod.viewer import Console, pg
+
+        app = Console("flat", 41)
+        try:
+            cases = (
+                (pg.KSCAN_W, "ц", Command(forward=1)),
+                (pg.KSCAN_A, "ф", Command(left=1)),
+                (pg.KSCAN_S, "ы", Command(forward=-1)),
+                (pg.KSCAN_D, "в", Command(left=-1)),
+                (pg.KSCAN_Q, "й", Command(turn=1)),
+                (pg.KSCAN_E, "у", Command(turn=-1)),
+            )
+            for scan, letter, expected in cases:
+                with self.subTest(letter=letter):
+                    app.event(pg.event.Event(pg.KEYDOWN, key=ord(letter), scancode=scan))
+                    self.assertEqual(app.source.read(0), expected)
+                    app.event(pg.event.Event(pg.KEYUP, key=pg.K_UNKNOWN, scancode=scan))
+                    self.assertEqual(app.source.read(0), Command())
+                    app.event(pg.event.Event(pg.KEYDOWN, key=ord(letter.upper())))
+                    self.assertEqual(app.source.read(0), expected)
+                    app.event(pg.event.Event(pg.KEYUP, key=ord(letter)))
+                    self.assertEqual(app.source.read(0), Command())
+
+            app.event(pg.event.Event(pg.KEYDOWN, key=pg.K_UP))
+            app.event(pg.event.Event(pg.KEYDOWN, key=pg.K_UNKNOWN, scancode=pg.KSCAN_E))
+            self.assertEqual(app.source.read(0), Command(forward=1, turn=-1))
+            app.event(pg.event.Event(pg.WINDOWFOCUSLOST))
+            self.assertEqual(app.source.read(0), Command())
+            app.step()
+            app.event(pg.event.Event(pg.KEYDOWN, key=ord("к"), scancode=pg.KSCAN_R))
+            self.assertEqual(app.sim.steps, 0)
+        finally:
+            app.close()
+
     def test_sdl_keyboard_views_reset_pause_and_exit(self):
         from hexapod.viewer import Console, pg
 

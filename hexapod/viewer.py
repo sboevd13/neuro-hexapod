@@ -22,6 +22,30 @@ TEXT = (232, 238, 235)
 MUTED = (170, 187, 188)
 ACCENT = (122, 216, 186)
 
+# SDL scancodes stay the same even if the layout changes before KEYUP.
+PHYSICAL_KEYS = {
+    pg.KSCAN_W: "w",
+    pg.KSCAN_A: "a",
+    pg.KSCAN_S: "s",
+    pg.KSCAN_D: "d",
+    pg.KSCAN_Q: "q",
+    pg.KSCAN_E: "e",
+    pg.KSCAN_R: "r",
+}
+CYRILLIC_KEYS = dict(zip("цфывйук", "wasdqer"))
+
+
+def control_key(event):
+    key = PHYSICAL_KEYS.get(getattr(event, "scancode", None))
+    if key is not None:
+        return key
+    # Some backends and synthetic events supply only a logical keycode.
+    if 0 < event.key <= 0x10FFFF:
+        letter = chr(event.key).lower()
+        if letter in CYRILLIC_KEYS:
+            return CYRILLIC_KEYS[letter]
+    return pg.key.name(event.key)
+
 
 class View:
     def __init__(self, sim):
@@ -120,7 +144,7 @@ class Console:
             self.attach_pad(event.device_index)
         elif event.type in (pg.KEYDOWN, pg.KEYUP):
             down = event.type == pg.KEYDOWN
-            key = pg.key.name(event.key)
+            key = control_key(event)
             if down and not getattr(event, "repeat", False):
                 if key == "escape":
                     self.running = False
